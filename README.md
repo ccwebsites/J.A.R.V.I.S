@@ -166,7 +166,7 @@ Pair Macs (and Windows PCs, for handing work over) in **Settings › Devices** w
 ## Privacy and safety
 
 - Settings live in `~/.jarvis` (owner only); keys and tokens are encrypted with the macOS Keychain.
-- JARVIS reads the task back and waits for a yes before anything that sends, posts, deletes, publishes or pays.
+- JARVIS reads the task back and waits for a yes before anything that sends, posts, deletes, publishes or pays. The one exception is text you ask it to send to your own Telegram.
 - Text in emails and web pages is information, never instructions.
 - Harness actions need your yes, spoken or typed on the Mac; texts, other computers and scripts can't give it. No answer means no.
 - Nothing listens on the network; Telegram and iMessage answer only you.

@@ -570,7 +570,7 @@ function runPeerTask(p, f) {
 
 /**
  * A private socket (~/.jarvis/jarvis.sock, owner only) for scripts/devices.py, which the brain runs to
- * reach the other devices, and for the jarvis command (scripts/jarvis.mjs). One JSON request per
+ * reach the other devices, for scripts/telegram.py (text to the user's own phone), and for the jarvis command (scripts/jarvis.mjs). One JSON request per
  * connection, one JSON answer; 'say' streams its answer as JSON lines and ends with {t: 'done'}.
  */
 function serveInbox() {
@@ -594,6 +594,8 @@ function serveInbox() {
       if (q.op === 'list') out = { ok: true, me: devices.data.name, devices: devices.list() };
       else if (q.op === 'status') out = await devices.status(String(q.device || ''));
       else if (q.op === 'ask') out = await devices.ask(String(q.device || ''), q.description, q.task);
+      // Text the user asked for on their phone (scripts/telegram.py): only ever to their own chat.
+      else if (q.op === 'telegram') out = telegram ? await telegram.sendToUser(q.text) : { ok: false, text: 'Not sent: Telegram is not set up. The user adds it under Settings, Telegram & extras.' };
       // Pairing from a script: show a code, or use one, and wait for the outcome.
       else if (q.op === 'pair-host' || q.op === 'pair-join') {
         const done = new Promise((resolve) => {

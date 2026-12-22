@@ -55,8 +55,8 @@ const GUARDS = {
   standard: { label: 'Standard', about: 'Asks before it sends, posts, deletes, pays or changes an account', rule: '' },
   careful: { label: 'Careful', about: 'Also asks before any change: files, apps, sessions, settings', rule: 'GUARDRAIL (careful): before ANY action that changes something (a file, an app, a terminal session, a setting, a reminder, a message), say in one sentence what you will do and ask "Shall I go ahead?". Only looking, reading and answering need no yes.' },
   readonly: { label: 'Read only', about: 'Looks and answers, but never changes anything', rule: 'GUARDRAIL (read only): you may look, read and answer, but never change anything: no editing or deleting files, no typing into terminals, no sending or posting, no changing apps, settings or reminders. If the user asks for a change, say it is read only and that they can change that in the Agents tab.',
-    deny: ['Edit', 'Write', 'NotebookEdit', 'Bash(*send.sh*)', 'Bash(*keys.sh*)', 'Bash(*close-session.sh*)', 'Bash(*mac.sh*)', 'Bash(*hands.sh*)', 'Bash(*jarvis-hands*)', 'Bash(*remind.py*)', 'Bash(rm *)', 'Bash(mv *)'],
-    scripts: ['send.sh', 'keys.sh', 'mac.sh', 'remind.py'] },
+    deny: ['Edit', 'Write', 'NotebookEdit', 'Bash(*send.sh*)', 'Bash(*keys.sh*)', 'Bash(*close-session.sh*)', 'Bash(*mac.sh*)', 'Bash(*hands.sh*)', 'Bash(*jarvis-hands*)', 'Bash(*remind.py*)', 'Bash(*telegram.py*)', 'Bash(rm *)', 'Bash(mv *)'],
+    scripts: ['send.sh', 'keys.sh', 'mac.sh', 'remind.py', 'telegram.py'] },
 };
 
 // The per-assistant fields saveProfile keeps, besides SCOPED settings.
