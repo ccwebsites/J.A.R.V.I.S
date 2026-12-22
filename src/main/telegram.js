@@ -10,6 +10,9 @@ const path = require('path');
 const EventEmitter = require('events');
 const { log, run, which, clean, paths } = require('./util');
 
+const PART = 4000;        // Telegram takes 4096 characters in one message
+const PUSH_MAX = 12000;   // the most the user can have sent at once: three messages
+
 class Telegram extends EventEmitter {
   constructor(cfg, orch) {
     super();
@@ -109,7 +112,35 @@ class Telegram extends EventEmitter {
     if (this.cfg.telegramVoiceReplies) this.sendVoice(chat, clean(t));
   }
 
-  send(chat, text) { return this.call('sendMessage', { chat_id: chat, text: String(text).slice(0, 4000) }); }
+  send(chat, text) { return this.call('sendMessage', { chat_id: chat, text: String(text).slice(0, PART) }); }
+
+  /**
+   * Text the user asked to have on their phone (scripts/telegram.py). It goes to their own chat, the one
+   * in the settings, and nowhere else: a caller can't name a chat. Says honestly whether Telegram took it.
+   */
+  async sendToUser(text) {
+    let rest = String(text || '').trim();
+    if (!this.token || !this.chat) return { ok: false, text: 'Not sent: Telegram has no bot token and chat id yet. The user adds them under Settings, Telegram & extras.' };
+    if (!rest) return { ok: false, text: 'Not sent: there was no text.' };
+    if (rest.length > PUSH_MAX) return { ok: false, text: `Not sent: the text is ${rest.length} characters, and ${PUSH_MAX} is the most.` };
+    const parts = [];
+    while (rest.length > PART) {
+      // Between lines where possible, so a list isn't cut in the middle of an item.
+      const line = rest.lastIndexOf('\n', PART), at = line > 0 ? line : PART;
+      parts.push(rest.slice(0, at));
+      rest = rest.slice(at).trim();
+    }
+    parts.push(rest);
+    for (let i = 0; i < parts.length; i++) {
+      const r = await this.send(this.chat, parts[i]);
+      if (r && r.ok) continue;
+      const before = i ? `Only the first ${i} of ${parts.length} messages arrived. ` : '';
+      if (!r) return { ok: false, text: `${before}Not confirmed: Telegram could not be reached or gave no answer.` };
+      return { ok: false, text: `${before}Not sent: Telegram refused it (${r.description || 'no reason given'}).` };
+    }
+    log(`telegram: sent the user ${parts.length} message(s) they asked for`);
+    return { ok: true, text: `Sent to the user's own Telegram chat${parts.length > 1 ? `, in ${parts.length} messages` : ''}.` };
+  }
 
   async sendVoice(chat, text) {
     if (!this.ffmpeg || !fs.existsSync(paths.edgeTTS)) return;

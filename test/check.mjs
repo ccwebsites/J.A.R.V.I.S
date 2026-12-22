@@ -17,7 +17,7 @@ for (const f of files) {
   const r = spawnSync(process.execPath, ['--check', f], { encoding: 'utf8' });
   if (r.status !== 0) { bad++; console.error(r.stderr); }
 }
-const py = spawnSync(PYTHON, ['-m', 'py_compile', 'scripts/memory.py', 'scripts/remind.py', 'scripts/kokoro_server.py'], { encoding: 'utf8' });
+const py = spawnSync(PYTHON, ['-m', 'py_compile', 'scripts/memory.py', 'scripts/remind.py', 'scripts/telegram.py', 'scripts/kokoro_server.py'], { encoding: 'utf8' });
 if (py.status !== 0) { bad++; console.error(py.stderr); }
-console.log(`${files.length} JavaScript files and 3 Python scripts checked, ${bad} with errors`);
+console.log(`${files.length} JavaScript files and 4 Python scripts checked, ${bad} with errors`);
 process.exit(bad ? 1 : 0);
