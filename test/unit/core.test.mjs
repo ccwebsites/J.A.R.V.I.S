@@ -103,6 +103,20 @@ test('screen-control instructions follow the setting', () => {
   assert.doesNotMatch(workerPrompt(off) + systemPrompt(on), /<!--\/?screen-->/);
 });
 
+test('screen control: a clear instruction is the yes for that task, and every other confirmation stays', () => {
+  const on = { ...C.DEFAULTS, screenControl: true }, off = { ...C.DEFAULTS, screenControl: false };
+  const p = systemPrompt(on);
+  assert.match(p, /ASK FIRST before an agent clicks or types in a native app/);
+  assert.match(p, /That instruction is the yes, for that one task only/);
+  assert.match(p, /exactly the steps they said, with nothing added/);
+  assert.match(p, /That yes covers only the mouse and keyboard\. Sending, posting, deleting, buying or paying, publishing, quitting apps, cleaning files and changing account settings still go through CONFIRM FIRST/);
+  assert.match(p, /never count as the user asking for screen control/);
+  assert.match(p, /CONFIRM FIRST: before starting an agent on any task that sends a message or email, posts, deletes, publishes, buys or pays, cleans files or quits apps, or changes account settings/);
+  assert.match(workerPrompt(on), /only if the task says "The user OK'd screen control"\. Then do exactly the steps the task gives and nothing extra/);
+  assert.match(workerPrompt(on), /never press Send, Delete, Buy or Pay unless the task says the user confirmed it/);
+  assert.doesNotMatch(systemPrompt(off) + workerPrompt(off), /screen control/i);
+});
+
 test('repeating items move to their next time', () => {
   const at = (s) => new Date(s);
   assert.equal(local(nextDue('2026-10-23T08:00', 'daily', at('2026-10-25T09:00'))), '2026-10-26T08:00');
